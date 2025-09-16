@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .chart-container {
+            width: 80%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        select {
+            display: block;
+            margin: 0 auto 20px auto;
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Sales Analytics Dashboard</h1>
+
+    <!-- Filter -->
+    <select id="productFilter">
+        <option value="all">All Products</option>
+        <option value="productA">Product A</option>
+        <option value="productB">Product B</option>
+        <option value="productC">Product C</option>
+    </select>
+
+    <!-- Charts -->
+    <div class="chart-container">
+        <canvas id="salesTrend"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="topProducts"></canvas>
+    </div>
+
+    <script>
+        // Sample data
+        const salesData = {
+            "all": [120, 150, 170, 200, 180, 220, 210],
+            "productA": [50, 60, 70, 80, 75, 90, 85],
+            "productB": [40, 50, 60, 70, 65, 80, 75],
+            "productC": [30, 40, 40, 50, 40, 50, 50]
+        };
+
+        const topProductsData = {
+            labels: ["Product A", "Product B", "Product C"],
+            datasets: [{
+                label: 'Total Sales',
+                data: [500, 450, 350],
+                backgroundColor: ['#4e79a7', '#f28e2c', '#e15759']
+            }]
+        };
+
+        // Sales Trend Chart
+        const salesTrendCtx = document.getElementById('salesTrend').getContext('2d');
+        let salesTrendChart = new Chart(salesTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                datasets: [{
+                    label: 'Sales',
+                    data: salesData["all"],
+                    backgroundColor: 'rgba(78, 121, 167, 0.2)',
+                    borderColor: '#4e79a7',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Top Products Chart
+        const topProductsCtx = document.getElementById('topProducts').getContext('2d');
+        const topProductsChart = new Chart(topProductsCtx, {
+            type: 'bar',
+            data: topProductsData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Filter dropdown functionality
+        document.getElementById('productFilter').addEventListener('change', function() {
+            const selected = this.value;
+            salesTrendChart.data.datasets[0].data = salesData[selected];
+            salesTrendChart.update();
+        });
+
+    </script>
+
+</body>
+</html>
